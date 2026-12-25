@@ -12,4 +12,4 @@ class HealthView(APIView):
     http_method_names = ["get", "options"]
 
     def get(self, request):
-        return Response({"status": "ok"})
+        return Response({"status": "ok", "service": "corp_playground"})
