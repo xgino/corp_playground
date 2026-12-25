@@ -20,3 +20,4 @@ Employees get the last lines of this file with their ticket, never the whole fil
 | 2026-10-31 | #15 | cto | on corp_playground add a GET /api/health/ endpoint that returns {“status”: “ok”} (shared with the team) | ticket-15-on-corp-playground-add-a-get-api-health |
 | 2026-10-31 | #16 | engineer | GET /api/health/ endpoint + footer link | ticket-16-get-api-health-endpoint-footer-link |
 | 2026-12-25 | #20 | cto | plan: health shows the API version | ticket-20-plan-health-shows-the-api-version |
+| 2026-12-25 | #21 | engineer | Version in the health endpoint (plan: docs/plans/health-version.md) | ticket-21-version-in-the-health-endpoint |
