@@ -12,7 +12,11 @@ load_dotenv(BASE_DIR / ".env")
 
 
 def env_list(name, default=""):
-    return [item.strip() for item in os.environ.get(name, default).split(",") if item.strip()]
+    return [
+        item.strip()
+        for item in os.environ.get(name, default).split(",")
+        if item.strip()
+    ]
 
 
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
