@@ -1,4 +1,7 @@
 // web/components/FinalCta.tsx
+'use client';
+
+import { useEffect, useState } from 'react';
 import { landing } from '@/content/landing';
 
 const { cta, footer } = landing;
@@ -8,7 +11,34 @@ const { cta, footer } = landing;
 const API_BASE_URL = (process.env.NEXT_PUBLIC_API_BASE_URL ?? '').replace(/\/+$/, '');
 const healthHref = `${API_BASE_URL}${footer.health.path}`;
 
+type HealthResponse = {
+  status?: unknown;
+  version?: unknown;
+};
+
 export default function FinalCta() {
+  const [version, setVersion] = useState<string | null>(null);
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    fetch(healthHref, {
+      signal: controller.signal,
+      headers: { Accept: 'application/json' },
+    })
+      .then((res) => (res.ok ? (res.json() as Promise<HealthResponse>) : null))
+      .then((data) => {
+        if (data && typeof data.version === 'string') {
+          setVersion(data.version);
+        }
+      })
+      .catch(() => {
+        // API off or unreachable: the footer shows only the health link.
+      });
+
+    return () => controller.abort();
+  }, []);
+
   return (
     <>
       <section id={cta.id} className="py-5" aria-labelledby="cta-title">
@@ -31,6 +61,7 @@ export default function FinalCta() {
           <a href={healthHref} className="text-muted-ink">
             {footer.health.label}
           </a>
+          {version !== null && <>{' · '}API v{version}</>}
         </div>
       </footer>
     </>
