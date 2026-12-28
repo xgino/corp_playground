@@ -1,4 +1,5 @@
 # api/contact/tests.py
+from django.core.cache import cache
 from django.test import SimpleTestCase, override_settings
 from rest_framework.test import APIClient
 
@@ -8,6 +9,7 @@ ALLOWED_ORIGIN = "http://localhost:3000"
 
 class ContactEndpointTests(SimpleTestCase):
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
 
     def post(self, data):
@@ -107,6 +109,7 @@ class ContactEndpointTests(SimpleTestCase):
 @override_settings(CORS_ALLOWED_ORIGINS=[ALLOWED_ORIGIN])
 class ContactCorsTests(SimpleTestCase):
     def setUp(self):
+        cache.clear()
         self.client = APIClient()
 
     def preflight(self, origin):

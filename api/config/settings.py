@@ -94,7 +94,17 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "UNAUTHENTICATED_USER": None,
+    "NUM_PROXIES": env_int("NUM_PROXIES", 0),
 }
+
+# Throttle counters live in process memory (one gunicorn worker group, no database).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "corp-playground",
+    }
+}
+CONTACT_RATE_LIMIT = os.environ.get("CONTACT_RATE_LIMIT", "5/min").strip()
 
 CONTACT_NAME_MAX_LENGTH = int(os.environ.get("CONTACT_NAME_MAX_LENGTH", "100"))
 CONTACT_MESSAGE_MAX_LENGTH = int(os.environ.get("CONTACT_MESSAGE_MAX_LENGTH", "2000"))
