@@ -14,6 +14,8 @@ IntersectionObserver component) and disabled for `prefers-reduced-motion`.
 (contract v1: `docs/contracts/contact.md`).
 
 Run: `cd web && npm install && npm run dev` (dev), `npm run build` (static site in `out/`).
+Test: `npm test` (Vitest + Testing Library, tests in the repo's `tests/web/`)
+Lint: `npm run lint`
 Environment: copy `.env.example` to `.env.local`. `NEXT_PUBLIC_API_BASE_URL` is the API
 base URL (inlined at build time, public). The API must allow the site origin in
 `CORS_ALLOWED_ORIGINS` (`api/.env`), for example `http://localhost:3000`.
@@ -30,7 +32,8 @@ base URL (inlined at build time, public). The API must allow the site origin in
 - `content/contact.ts`: ALL contact page texts (labels, errors, success).
 - `lib/contactApi.ts`: `sendContact()`, the only place that calls the API (timeout 15s).
 - `.env.example`: `NEXT_PUBLIC_API_BASE_URL`.
-- `next.config.mjs`, `tsconfig.json`, `package.json`, `.gitignore`: tooling.
+- `next.config.mjs`, `tsconfig.json`, `package.json`, `.gitignore`, `vitest.config.mts`,
+  `vitest.setup.ts`, `eslint.config.mjs`: tooling.
 
 ## Legacy files, to delete
 
