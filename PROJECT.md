@@ -1,38 +1,62 @@
 # corp_playground
 
 Shared overview for everyone who works on this repo, people and AI employees.
-Read this first. The Structure section is kept current by the CTO; the Work log is
-added to automatically when a ticket is finished.
+Read this first. Kept current by the CTO.
+
+## About
+
+A business landing page (Next.js) with a contact form, and a small Django API behind it.
+Copy is placeholder Dutch (informal, je/jij) until the owner gives the real business text.
+The contact form validates and then discards the message: nothing is stored or mailed.
 
 ## Structure
 
-Planned layout (default stack, built by ticket #3 sub-tickets):
-
 ```
-api/                 Django + DRF, JSON only (backend)
+api/                 Django + DRF, JSON only, no database (backend)
   manage.py
-  config/            settings, urls
-  contact/           contact app: POST /api/contact/ (validate only, no storage)
-  .env.example       DJANGO_SECRET_KEY, DJANGO_DEBUG, ALLOWED_HOSTS, CORS_ALLOWED_ORIGINS
+  config/            settings (all from env), urls
+  contact/           POST /api/contact/ (validate only, no storage); tests in contact/tests.py
+  health/            GET /api/health/ -> {"status": "ok", "version": ...}
+  .env.example       SECRET_KEY, DEBUG, ALLOWED_HOSTS, CORS_ALLOWED_ORIGINS, CONTACT_*_MAX_LENGTH
 web/                 Next.js 15 (App Router, TypeScript, Bootstrap), static export (frontend)
   app/               routes: / (landing page), /contact (form)
-  components/        Hero, Showcase, Process, FinalCta, ScrollReveal, ContactForm
+  components/        Hero, Showcase, Process, FinalCta (+ footer), ScrollReveal, ContactForm
   content/           all page text: landing.ts, contact.ts (Dutch)
-  lib/contactApi.ts  only place that calls the API
+  lib/contactApi.ts  client for POST /api/contact/
   .env.example       NEXT_PUBLIC_API_BASE_URL
-  contact.html, contact.js, config.js   legacy, unused, to be deleted by a human
-docs/plans/          approved plans (landing-page.md)
-docs/contracts/      API contracts
-  contact.md         POST /api/contact/ (v1)
-  health.md          GET /api/health/ (v1): {"status": "ok"}
+tests/               QA's tests (only QA writes here)
+  api/               API tests, e.g. test_health.py
+docs/plans/          approved plans
+docs/contracts/      API contracts: contact.md (v1.1), health.md (v2)
 ```
 
-Contract: [docs/contracts/contact.md](docs/contracts/contact.md)
+| Endpoint | Auth | Success | Errors |
+|---|---|---|---|
+| POST /api/contact/ | none | 201 `{ "detail", "code": "received" }` | 400 `invalid`, 405, 429 `throttled` (once the rate limit is built) |
+| GET /api/health/ | none | 200 `{ "status": "ok", "version": "0.1.0" }` | 405 |
 
-| Endpoint | Auth | Request | Success | Error |
-|---|---|---|---|---|
-| POST /api/contact/ | none | `{ "name", "message" }` both required, non-blank | 201 `{ "detail", "code": "received" }` | 400 `{ "detail", "code": "invalid", "errors": {...} }` |
+## Run it
 
-Test command: `cd api && python manage.py test`
-Web build check: `cd web && npm install && npm run build` (output in `web/out/`)
-CORS: api/.env `CORS_ALLOWED_ORIGINS` must include the Next.js origin (e.g. http://localhost:3000).
+API (terminal 1):
+
+    cd api
+    python3 -m venv .venv && source .venv/bin/activate
+    pip install -r requirements.txt
+    cp .env.example .env        # set DEBUG=true for local use
+    python manage.py test
+    python manage.py runserver  # http://localhost:8000/api/health/
+
+Web (terminal 2):
+
+    cd web
+    cp .env.example .env.local  # NEXT_PUBLIC_API_BASE_URL=http://localhost:8000
+    npm install                 # commit the package-lock.json it creates
+    npm run dev                 # http://localhost:3000 and /contact
+    npm run build               # static site in web/out/
+
+CORS: `CORS_ALLOWED_ORIGINS` in api/.env must include the site origin (http://localhost:3000).
+
+## Open questions
+
+- Contact form: keep discarding messages (current), or store / mail them later.
+- Real business name, offer, outcomes, steps and accent colour.

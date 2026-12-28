@@ -1,6 +1,6 @@
 # Contract: contact form
 
-Version 1. Backend builds it, frontend consumes it.
+Version 1.1 (1 plus the additive 429 below). Backend builds it, frontend consumes it.
 
 ```
 ENDPOINT  POST /api/contact/
@@ -10,7 +10,12 @@ REQUEST   Content-Type: application/json
 201       { "detail": "Message received", "code": "received" }
 400       { "detail": "Invalid input", "code": "invalid", "errors": { "name": ["This field may not be blank."], "message": ["This field is required."] } }
 405       { "detail": "Method \"GET\" not allowed." }
-NOTES     - name: required, string, trimmed, 1..100 chars
+429       { "detail": "Too many requests", "code": "throttled" }   header Retry-After: <seconds>
+NOTES     - Rate limit per client IP: env CONTACT_RATE_LIMIT (DRF rate, default "5/min"; empty = off).
+            Every POST counts, also a 400. Client IP = REMOTE_ADDR, or X-Forwarded-For when
+            env NUM_PROXIES > 0 (set 1 behind nginx).
+          - The frontend treats 429 like any other failure ("Versturen is niet gelukt...").
+          - name: required, string, trimmed, 1..100 chars
           - message: required, string, trimmed, 1..2000 chars
           - Whitespace-only counts as empty (400)
           - "errors" only contains the fields that failed; values are lists of strings
