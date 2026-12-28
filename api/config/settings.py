@@ -71,3 +71,7 @@ REST_FRAMEWORK = {
 
 CONTACT_NAME_MAX_LENGTH = int(os.environ.get("CONTACT_NAME_MAX_LENGTH", "100"))
 CONTACT_MESSAGE_MAX_LENGTH = int(os.environ.get("CONTACT_MESSAGE_MAX_LENGTH", "2000"))
+
+# Repo-level test folders (outside api/) that `python manage.py test` also runs.
+EXTRA_TEST_DIRS = [BASE_DIR.parent / "tests" / "api"]
+TEST_RUNNER = "config.test_runner.RepoTestRunner"
