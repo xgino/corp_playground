@@ -26,3 +26,4 @@ Employees get the last lines of this file with their ticket, never the whole fil
 | 2026-12-28 | #114 | engineer | API test command runs tests/api too (plan: docs/plans/clean-up-and-harden.md) | ticket-114-api-test-command-runs-tests-api-too |
 | 2026-12-28 | #115 | engineer | API settings from env (security, version) (plan: docs/plans/clean-up-and-harden.md) | ticket-115-api-settings-from-env-security-version |
 | 2026-12-28 | #116 | engineer | Rate limit on the contact endpoint (plan: docs/plans/clean-up-and-harden.md) | ticket-116-rate-limit-on-the-contact-endpoint |
+| 2026-12-28 | #111 | engineer | Web quality tooling (unfinished) (plan: docs/plans/clean-up-and-harden.md) | ticket-111-web-quality-tooling |
