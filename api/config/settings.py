@@ -19,6 +19,23 @@ def env_list(name, default=""):
     ]
 
 
+def env_bool(name, default=False):
+    value = os.environ.get(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip().lower() in ("true", "1", "yes")
+
+
+def env_int(name, default):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        raise ImproperlyConfigured(f"{name} must be a whole number.") from None
+
+
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
@@ -37,7 +54,17 @@ INSTALLED_APPS = [
     "health",
 ]
 
-API_VERSION = "0.1.0"
+API_VERSION = os.environ.get("API_VERSION", "").strip() or "0.1.0"
+
+# Production security: every setting is off by default; DEBUG=true forces them off.
+SECURE_SSL_REDIRECT = not DEBUG and env_bool("SECURE_SSL_REDIRECT")
+SECURE_HSTS_SECONDS = 0 if DEBUG else env_int("SECURE_HSTS_SECONDS", 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG and env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS")
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG and env_bool("SECURE_COOKIES")
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https") if env_bool("USE_X_FORWARDED_PROTO") else None
+)
+SECURE_CONTENT_TYPE_NOSNIFF = True
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
