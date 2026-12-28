@@ -19,6 +19,23 @@ def env_list(name, default=""):
     ]
 
 
+def env_bool(name, default=False):
+    value = os.environ.get(name)
+    if value is None or not value.strip():
+        return default
+    return value.strip().lower() in ("true", "1", "yes")
+
+
+def env_int(name, default):
+    value = os.environ.get(name, "").strip()
+    if not value:
+        return default
+    try:
+        return int(value)
+    except ValueError:
+        raise ImproperlyConfigured(f"{name} must be a whole number.") from None
+
+
 DEBUG = os.environ.get("DEBUG", "false").lower() == "true"
 
 SECRET_KEY = os.environ.get("SECRET_KEY", "")
@@ -37,7 +54,17 @@ INSTALLED_APPS = [
     "health",
 ]
 
-API_VERSION = "0.1.0"
+API_VERSION = os.environ.get("API_VERSION", "").strip() or "0.1.0"
+
+# Production security: every setting is off by default; DEBUG=true forces them off.
+SECURE_SSL_REDIRECT = not DEBUG and env_bool("SECURE_SSL_REDIRECT")
+SECURE_HSTS_SECONDS = 0 if DEBUG else env_int("SECURE_HSTS_SECONDS", 0)
+SECURE_HSTS_INCLUDE_SUBDOMAINS = not DEBUG and env_bool("SECURE_HSTS_INCLUDE_SUBDOMAINS")
+SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = not DEBUG and env_bool("SECURE_COOKIES")
+SECURE_PROXY_SSL_HEADER = (
+    ("HTTP_X_FORWARDED_PROTO", "https") if env_bool("USE_X_FORWARDED_PROTO") else None
+)
+SECURE_CONTENT_TYPE_NOSNIFF = True
 
 MIDDLEWARE = [
     "corsheaders.middleware.CorsMiddleware",
@@ -67,7 +94,21 @@ REST_FRAMEWORK = {
     "DEFAULT_PARSER_CLASSES": ["rest_framework.parsers.JSONParser"],
     "DEFAULT_RENDERER_CLASSES": ["rest_framework.renderers.JSONRenderer"],
     "UNAUTHENTICATED_USER": None,
+    "NUM_PROXIES": env_int("NUM_PROXIES", 0),
 }
+
+# Throttle counters live in process memory (one gunicorn worker group, no database).
+CACHES = {
+    "default": {
+        "BACKEND": "django.core.cache.backends.locmem.LocMemCache",
+        "LOCATION": "corp-playground",
+    }
+}
+CONTACT_RATE_LIMIT = os.environ.get("CONTACT_RATE_LIMIT", "5/min").strip()
 
 CONTACT_NAME_MAX_LENGTH = int(os.environ.get("CONTACT_NAME_MAX_LENGTH", "100"))
 CONTACT_MESSAGE_MAX_LENGTH = int(os.environ.get("CONTACT_MESSAGE_MAX_LENGTH", "2000"))
+
+# Repo-level test folders (outside api/) that `python manage.py test` also runs.
+EXTRA_TEST_DIRS = [BASE_DIR.parent / "tests" / "api"]
+TEST_RUNNER = "config.test_runner.RepoTestRunner"
